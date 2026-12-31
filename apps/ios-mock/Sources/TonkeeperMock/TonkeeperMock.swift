@@ -31,7 +31,7 @@ struct WalletRoot: View {
     @State private var connectedApps = false
     @State private var tradeCategory = "Токены"
     @State private var marketFalling = false
-    @State private var activeWallet = 3
+    @State private var activeWallet = 0
     @State private var selectedNetwork = "Все"
     @State private var swapFrom = "GRAM"
     @State private var swapTo = "USD₮"
@@ -62,7 +62,7 @@ struct WalletRoot: View {
         ScrollView {
             VStack(spacing: 0) {
                 HStack {
-                    iconButton("▣", "scan")
+                    iconButton("qrcode.viewfinder", "Сканер", "scan")
                     Spacer()
                     Button(action: { route = "wallets" }) {
                         HStack(spacing: 8) {
@@ -74,8 +74,8 @@ struct WalletRoot: View {
                         .background(Palette.elevated).clipShape(Capsule())
                     }
                     Spacer()
-                    iconButton("◷", "history")
-                    iconButton("⚙", "settings")
+                    iconButton("clock", "История", "history")
+                    iconButton("gearshape", "Настройки", "settings")
                 }
                 .padding(.top, 8)
 
@@ -86,7 +86,7 @@ struct WalletRoot: View {
                     }
                     Text("UQBQ..._nR4  W5").font(.system(size: 14)).foregroundColor(Palette.muted)
                 }
-                .padding(.top, 47)
+                .padding(.top, 30)
 
                 HStack(spacing: 8) {
                     actionButton("↑", "Отправить", "sendOptions")
@@ -94,7 +94,7 @@ struct WalletRoot: View {
                     actionButton("⇅", "Обменять", "swap")
                     actionButton("↗", "Застейкать", "stake")
                 }
-                .padding(.top, 38)
+                .padding(.top, 24)
 
                 if activeWallet == 0 {
                     Button(action: { route = "stake" }) {
@@ -123,8 +123,12 @@ struct WalletRoot: View {
 
                 VStack(spacing: 0) {
                     assetRow(symbol: "◆", color: Palette.blue, name: "GRAM", badge: "12,6% APY", price: activeWallet == 0 ? "57,25 ₽  +2,40 %" : "$0,69  +1,64 %", amount: activeWallet == 0 ? "9,17" : gramAmount, value: activeWallet == 0 ? "525,59 ₽" : gramValue, destination: "gram")
+                    Divider().overlay(Palette.elevated).padding(.leading, 76)
                     assetRow(symbol: "₮", color: Color(red: 0.0, green: 0.58, blue: 0.57), name: "USD₮", badge: "TON", price: activeWallet == 0 ? "82,76 ₽  +0,97 %" : "$1,00", amount: activeWallet == 0 ? "0,8" : usdtAmount, value: activeWallet == 0 ? "66,24 ₽" : usdtValue, destination: "usdt")
-                    if activeWallet == 0 { assetRow(symbol: "▽", color: .red, name: "TRX", badge: "✓", price: "23,73 ₽  +1,52 %", amount: "0,000007", value: "0,000166 ₽", destination: "crypto") }
+                    if activeWallet == 0 {
+                        Divider().overlay(Palette.elevated).padding(.leading, 76)
+                        assetRow(symbol: "▽", color: .red, name: "TRX", badge: "✓", price: "23,73 ₽  +1,52 %", amount: "0,000007", value: "0,000166 ₽", destination: "crypto")
+                    }
                 }
                 .background(Palette.panel).cornerRadius(17)
                 .padding(.top, 13)
@@ -164,13 +168,13 @@ struct WalletRoot: View {
 
     private var bottomBar: some View {
         HStack {
-            tabButton("▣", "Кошелёк", 0)
-            tabButton("⌁", "Трейдинг", 1)
-            tabButton("◉", "Браузер", 2)
+            tabButton("wallet.pass", "Кошелёк", 0)
+            tabButton("chart.line.uptrend.xyaxis", "Трейдинг", 1)
+            tabButton("safari", "Браузер", 2)
         }
         .padding(.horizontal, 12).padding(.vertical, 8)
         .background(Palette.elevated.opacity(0.94)).clipShape(Capsule())
-        .padding(.horizontal, 56).padding(.bottom, 8)
+        .padding(.horizontal, 24).padding(.bottom, 6)
     }
 
     private var routedScreen: some View {
@@ -706,10 +710,13 @@ struct WalletRoot: View {
         }
     }
 
-    private func iconButton(_ symbol: String, _ destination: String) -> some View {
+    private func iconButton(_ symbol: String, _ label: String, _ destination: String) -> some View {
         Button(action: { route = destination }) {
-            Text(symbol).font(.system(size: 26)).foregroundColor(Palette.muted).frame(width: 37, height: 37)
+            Image(systemName: symbol)
+                .font(.system(size: 19, weight: .medium))
+                .frame(width: 44, height: 44)
         }
+        .accessibilityLabel(label)
     }
 
     private func actionButton(_ symbol: String, _ label: String, _ destination: String) -> some View {
@@ -746,9 +753,10 @@ struct WalletRoot: View {
     private func tabButton(_ symbol: String, _ label: String, _ index: Int) -> some View {
         Button(action: { tab = index }) {
             VStack(spacing: 4) {
-                Text(symbol).font(.system(size: 28))
+                Image(systemName: symbol).font(.system(size: 19, weight: .medium))
                 Text(label).font(.system(size: 12, weight: .medium))
             }
+            .frame(maxWidth: .infinity, minHeight: 44)
             .foregroundColor(tab == index ? Palette.blue : Palette.muted)
         }
     }
