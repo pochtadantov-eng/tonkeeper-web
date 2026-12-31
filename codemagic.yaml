@@ -27,5 +27,8 @@ workflows:
           cd "$CM_BUILD_DIR/build/ipa"
           zip -q -r TonkeeperMock-unsigned.ipa Payload
           unzip -t TonkeeperMock-unsigned.ipa
+          zip -q TonkeeperMock-unsigned.zip TonkeeperMock-unsigned.ipa
+          unzip -t TonkeeperMock-unsigned.zip
     artifacts:
       - build/ipa/TonkeeperMock-unsigned.ipa
+      - build/ipa/TonkeeperMock-unsigned.zip
