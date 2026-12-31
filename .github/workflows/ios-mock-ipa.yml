@@ -1,0 +1,43 @@
+name: Build iPhone mock IPA
+
+on:
+  push:
+    branches:
+      - codex/tonkeeper-ios-mock
+  workflow_dispatch:
+
+jobs:
+  build-ipa:
+    runs-on: macos-15
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Build for iPhone
+        run: |
+          xcodebuild \
+            -project apps/ios-mock/TonkeeperMock.xcodeproj \
+            -scheme TonkeeperMock \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath "$RUNNER_TEMP/DerivedData" \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+
+      - name: Package unsigned IPA
+        run: |
+          set -euo pipefail
+          app="$RUNNER_TEMP/DerivedData/Build/Products/Release-iphoneos/TonkeeperMock.app"
+          test -d "$app"
+          mkdir -p "$RUNNER_TEMP/ipa/Payload"
+          cp -R "$app" "$RUNNER_TEMP/ipa/Payload/"
+          cd "$RUNNER_TEMP/ipa"
+          /usr/bin/zip -q -r "$GITHUB_WORKSPACE/TonkeeperMock-unsigned.ipa" Payload
+          /usr/bin/unzip -t "$GITHUB_WORKSPACE/TonkeeperMock-unsigned.ipa"
+
+      - name: Upload IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: TonkeeperMock-unsigned-IPA
+          path: TonkeeperMock-unsigned.ipa
+          if-no-files-found: error
